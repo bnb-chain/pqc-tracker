@@ -2,6 +2,13 @@
   "entries": [
     {
       "date": "2026-12-17",
+      "chain": "iotex",
+      "type": "initial",
+      "summary": "Added IoTeX (requested; CoinGecko rank 517 on 2026-12-17). Five post-quantum IIPs (IIP-63 to IIP-67) were merged on 16 Dec 2026 with header status Draft and no activation heights assigned, so every Shor-exposed row is Proposed and none is a Confirmed solution. Partial mitigations merged in iotex-core master on 15 Dec 2026 and not yet in a release: go-libp2p v0.52.0 with opt-in disableNoise (PR #5104), opt-in blob-transaction rejection in the mempool (PR #5105) and an offline SLH-DSA CLI (PR #5106).",
+      "url": "https://github.com/iotexproject/iips/blob/master/iip-63.md"
+    },
+    {
+      "date": "2026-12-17",
       "chain": "tempo",
       "type": "status-change",
       "summary": "Tempo validator networking, consensus and finality move from In research to Proposed: TIP-1199 (status In Review, tempo PR #9857, open since 9 Dec 2026 UTC) specifies replacing BLS12-381 threshold votes and DKG with individually signed PQ votes and moving validator handshakes to SAKE V2 with ML-KEM-768. A revision opened on 16 Dec 2026 21:10 UTC (PR #10008, open) switches from ML-DSA-65 to SLH-DSA-SHAKE-128s validator identities that authorise WOTS+C one-time voting keys. No fork is scheduled.",

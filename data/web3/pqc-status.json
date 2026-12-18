@@ -5,7 +5,7 @@
     "schema_version": 1,
     "description": "Cryptographic inventory of major blockchains across the transaction lifecycle, with quantum exposure and post-quantum migration status.",
     "chain_selection": {
-      "method": "Top 10 layer-1 chains by native-asset market cap on CoinGecko (snapshot 2026-12-04), excluding stablecoins, tokenised real-world assets, exchange tokens and application tokens; plus Polygon PoS and Tempo, which were explicitly requested.",
+      "method": "Top 10 layer-1 chains by native-asset market cap on CoinGecko (snapshot 2026-12-04), excluding stablecoins, tokenised real-world assets, exchange tokens and application tokens; plus Polygon PoS, Tempo and IoTeX, which were explicitly requested.",
       "source": "https://www.coingecko.com/",
       "snapshot_date": "2026-12-04",
       "excluded_examples": [
@@ -900,6 +900,34 @@
           "label": "TIP-1199 post-quantum consensus (draft, open PR)",
           "url": "https://github.com/tempoxyz/tempo/pull/9857",
           "status": "Draft TIP (In Review)"
+        }
+      ],
+      "last_checked": "2026-12-17"
+    },
+    {
+      "id": "iotex",
+      "name": "IoTeX",
+      "symbol": "IOTX",
+      "rank": 517,
+      "mcap_bn": 0.03,
+      "inclusion": "Requested (outside top 10; CoinGecko rank 517 on 2026-12-17)",
+      "consensus": "Roll-DPoS: 36 consensus delegates, 24 active block producers per epoch, ECDSA secp256k1 block signatures and endorsements",
+      "summary": "IoTeX merged five post-quantum IIPs on 16 Dec 2026, all with header status Draft and no activation height assigned: IIP-63 (charter), IIP-64 (accounts: ML-DSA / SLH-DSA verification precompile, same-address key registry, Type 0x05 transactions, pairing-precompile retirement), IIP-65 (opt-in SLH-DSA-SHA2-192s guard on staking buckets), IIP-66 (Roll-DPoS consensus moving from ECDSA to dual ECDSA and XMSS, then XMSS only, with SLH-DSA-SHA2-192s delegate roots) and IIP-67 (BunkerNet experimental testnet). The official roadmap post targets mainnet delivery by March 2027; IIP-63 states that calendar targets are informative planning goals, not binding schedules. Nothing post-quantum is active at protocol level on mainnet. Merged in iotex-core master on 15 Dec 2026, after the latest release v2.5.3 (7 Dec 2026): the go-libp2p v0.52.0 upgrade with an opt-in disableNoise setting (PR #5104), an opt-in mempool policy that rejects blob transactions (PR #5105) and an offline SLH-DSA key and signing CLI (PR #5106).",
+      "headline_proposals": [
+        {
+          "label": "IoTeX post-quantum roadmap post",
+          "url": "https://iotex.io/blog/making-iotex-quantum-safe-layer-1-roadmap/",
+          "status": "Official plan"
+        },
+        {
+          "label": "IIP-66: Pure-Hash Post-Quantum Roll-DPoS Consensus",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-66.md",
+          "status": "Draft IIP (merged)"
+        },
+        {
+          "label": "IIP-64: PQAI Accounts",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-64.md",
+          "status": "Draft IIP (merged)"
         }
       ],
       "last_checked": "2026-12-17"
@@ -4360,6 +4388,334 @@
       "last_checked": "2026-12-17",
       "chain": "tempo",
       "id": "tempo-bridges-115"
+    },
+    {
+      "stage": "keygen",
+      "component": "secp256k1 account keys; address is the last 20 bytes of Keccak-256 of the public key (io1 bech32 or 0x form)",
+      "algorithms": [
+        "ecdsa-secp256k1",
+        "keccak256"
+      ],
+      "vulnerability": "shor",
+      "status": "Proposed",
+      "proposals": [
+        {
+          "label": "IIP-64: PQKeyRegistry (0x640001) binds an existing 0x address to an ML-DSA or SLH-DSA key, or a 2-of-2 ML-DSA and SLH-DSA bundle; Type 0x05 transactions carry the PQ key and signature; verification precompile 0x64000B",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-64.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        },
+        {
+          "label": "IoTeX roadmap post: Asset Shelter (IIP-65), PQAI Consensus (IIP-66) and PQAI Accounts (IIP-64) on mainnet by March 2027",
+          "url": "https://iotex.io/blog/making-iotex-quantum-safe-layer-1-roadmap/",
+          "status": "Official plan"
+        }
+      ],
+      "confirmed_solution": "None",
+      "partial_mitigations": [
+        {
+          "label": "Offline FIPS 205 SLH-DSA key generation and signing in the ioctl CLI (iotex-core PR #5106, merged 15 Dec 2026); client tooling only, no on-chain effect",
+          "url": "https://github.com/iotexproject/iotex-core/pull/5106",
+          "status": "Merged (CLI only)"
+        }
+      ],
+      "notes": "IIP-64 keeps the existing address and adds a registered PQ key rather than a new address format; it also defines NATIVE_PQ addresses for new accounts. IIP header status is Draft and PQAccountHeight is not assigned.",
+      "sources": [
+        "https://github.com/iotexproject/iips/blob/master/iip-64.md",
+        "https://github.com/iotexproject/go-pkgs/blob/master/crypto/secp256k1.go",
+        "https://github.com/iotexproject/go-pkgs/blob/master/hash/hash.go",
+        "https://github.com/iotexproject/iotex-core/pull/5106",
+        "https://iotex.io/blog/making-iotex-quantum-safe-layer-1-roadmap/"
+      ],
+      "last_checked": "2026-12-17",
+      "chain": "iotex",
+      "id": "iotex-keygen-116"
+    },
+    {
+      "stage": "signing",
+      "component": "Transaction (action) signatures: ECDSA secp256k1",
+      "algorithms": [
+        "ecdsa-secp256k1"
+      ],
+      "vulnerability": "shor",
+      "status": "Proposed",
+      "proposals": [
+        {
+          "label": "IIP-64: PQKeyRegistry (0x640001) binds an existing 0x address to an ML-DSA or SLH-DSA key, or a 2-of-2 ML-DSA and SLH-DSA bundle; Type 0x05 transactions carry the PQ key and signature; verification precompile 0x64000B",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-64.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        },
+        {
+          "label": "IIP-65: opt-in bucket guard that requires an SLH-DSA-SHA2-192s signature, with an optional expiring second SLH-DSA co-signer, for operations on a native staking bucket",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-65.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        },
+        {
+          "label": "IoTeX roadmap post: Asset Shelter (IIP-65), PQAI Consensus (IIP-66) and PQAI Accounts (IIP-64) on mainnet by March 2027",
+          "url": "https://iotex.io/blog/making-iotex-quantum-safe-layer-1-roadmap/",
+          "status": "Official plan"
+        }
+      ],
+      "confirmed_solution": "None",
+      "partial_mitigations": [
+        {
+          "label": "Offline FIPS 205 SLH-DSA key generation and signing in the ioctl CLI (iotex-core PR #5106, merged 15 Dec 2026); client tooling only, no on-chain effect",
+          "url": "https://github.com/iotexproject/iotex-core/pull/5106",
+          "status": "Merged (CLI only)"
+        }
+      ],
+      "notes": "IIP-64 sets ML-DSA-65 or SLH-DSA-SHA2-192s (NIST Category 3) as the default for user accounts. Staged ECDSA retirement is governance-gated (PQLegacyRestrictHeight and later stages); none of the heights is assigned.",
+      "sources": [
+        "https://github.com/iotexproject/iips/blob/master/iip-64.md",
+        "https://github.com/iotexproject/iips/blob/master/iip-65.md",
+        "https://github.com/iotexproject/iotex-core/pull/5106",
+        "https://iotex.io/blog/making-iotex-quantum-safe-layer-1-roadmap/"
+      ],
+      "last_checked": "2026-12-17",
+      "chain": "iotex",
+      "id": "iotex-signing-117"
+    },
+    {
+      "stage": "txhash",
+      "component": "Action and transaction hashes (Keccak-256)",
+      "algorithms": [
+        "keccak256"
+      ],
+      "vulnerability": "grover",
+      "status": "Not required",
+      "proposals": [],
+      "confirmed_solution": "None",
+      "partial_mitigations": [],
+      "notes": "",
+      "sources": [
+        "https://github.com/iotexproject/go-pkgs/blob/master/hash/hash.go"
+      ],
+      "last_checked": "2026-12-17",
+      "chain": "iotex",
+      "id": "iotex-txhash-118"
+    },
+    {
+      "stage": "p2p",
+      "component": "libp2p transport: TLS 1.3 and Noise handshakes (X25519 key exchange) with classical peer identity keys",
+      "algorithms": [
+        "ecdh"
+      ],
+      "vulnerability": "shor",
+      "status": "Proposed",
+      "proposals": [
+        {
+          "label": "IIP-66: hybrid X25519MLKEM768 key exchange for validator transport, with the TLS curve policy pinned to prevent downgrade",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-66.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        }
+      ],
+      "confirmed_solution": "None",
+      "partial_mitigations": [
+        {
+          "label": "iotex-core PR #5104 (merged to master 15 Dec 2026, after release v2.5.3): go-libp2p v0.52.0; the Go TLS 1.3 transport negotiates X25519MLKEM768 between upgraded peers, and an opt-in network.disableNoise setting stops fallback to Noise. Default is unchanged and classical peers are still accepted",
+          "url": "https://github.com/iotexproject/iotex-core/pull/5104",
+          "status": "Merged (not yet in a release)"
+        }
+      ],
+      "notes": "Hybrid key exchange protects confidentiality only. Peer authentication stays classical; PR #5104 states that the post-quantum peer-identity handshake was removed from that PR and deferred to a later step alongside IIP-66.",
+      "sources": [
+        "https://github.com/iotexproject/iotex-core/pull/5104",
+        "https://github.com/iotexproject/iips/blob/master/iip-66.md"
+      ],
+      "last_checked": "2026-12-17",
+      "chain": "iotex",
+      "id": "iotex-p2p-119"
+    },
+    {
+      "stage": "mempool",
+      "component": "Signed actions gossiped before inclusion (each carries the sender public key)",
+      "algorithms": [
+        "ecdsa-secp256k1",
+        "kzg"
+      ],
+      "vulnerability": "shor",
+      "status": "Proposed",
+      "proposals": [
+        {
+          "label": "IIP-64: PQKeyRegistry (0x640001) binds an existing 0x address to an ML-DSA or SLH-DSA key, or a 2-of-2 ML-DSA and SLH-DSA bundle; Type 0x05 transactions carry the PQ key and signature; verification precompile 0x64000B",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-64.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        },
+        {
+          "label": "IIP-64 section 6.2: blob transactions (type 0x03) and the KZG point-evaluation precompile (0x0a) deactivated at or before PQAccountHeight",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-64.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        }
+      ],
+      "confirmed_solution": "None",
+      "partial_mitigations": [
+        {
+          "label": "iotex-core PR #5105 (merged to master 15 Dec 2026): opt-in local policy actPool.rejectBlobTx refuses blob transactions at mempool admission; default false, not a consensus rule",
+          "url": "https://github.com/iotexproject/iotex-core/pull/5105",
+          "status": "Merged (not yet in a release)"
+        }
+      ],
+      "notes": "",
+      "sources": [
+        "https://github.com/iotexproject/iips/blob/master/iip-64.md",
+        "https://github.com/iotexproject/iotex-core/pull/5105"
+      ],
+      "last_checked": "2026-12-17",
+      "chain": "iotex",
+      "id": "iotex-mempool-120"
+    },
+    {
+      "stage": "proposal",
+      "component": "Block header signature by the block producer (ECDSA secp256k1)",
+      "algorithms": [
+        "ecdsa-secp256k1"
+      ],
+      "vulnerability": "shor",
+      "status": "Proposed",
+      "proposals": [
+        {
+          "label": "IIP-66 Stage B (QConDualHeight): headers, proposals and votes require both ECDSA and XMSS signatures; Stage C (QConPureHeight): post-quantum only. XMSS-SHA2_16_192 signing keys are certified by SLH-DSA-SHA2-192s delegate roots",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-66.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        },
+        {
+          "label": "IoTeX roadmap post: Asset Shelter (IIP-65), PQAI Consensus (IIP-66) and PQAI Accounts (IIP-64) on mainnet by March 2027",
+          "url": "https://iotex.io/blog/making-iotex-quantum-safe-layer-1-roadmap/",
+          "status": "Official plan"
+        }
+      ],
+      "confirmed_solution": "None",
+      "partial_mitigations": [],
+      "notes": "Activation heights QConGuardHeight < QConDualHeight < QConPureHeight are assigned by governance; none is set. IIP-66 says the dual and pure heights should not be assigned until all 36 consensus delegates are ready.",
+      "sources": [
+        "https://github.com/iotexproject/iips/blob/master/iip-66.md",
+        "https://github.com/iotexproject/iotex-core/blob/master/blockchain/block/header.go",
+        "https://iotex.io/blog/making-iotex-quantum-safe-layer-1-roadmap/"
+      ],
+      "last_checked": "2026-12-17",
+      "chain": "iotex",
+      "id": "iotex-proposal-121"
+    },
+    {
+      "stage": "consensus",
+      "component": "Roll-DPoS endorsements (votes) from 24 active block producers, each an ECDSA secp256k1 signature",
+      "algorithms": [
+        "ecdsa-secp256k1"
+      ],
+      "vulnerability": "shor",
+      "status": "Proposed",
+      "proposals": [
+        {
+          "label": "IIP-66 Stage B (QConDualHeight): headers, proposals and votes require both ECDSA and XMSS signatures; Stage C (QConPureHeight): post-quantum only. XMSS-SHA2_16_192 signing keys are certified by SLH-DSA-SHA2-192s delegate roots",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-66.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        },
+        {
+          "label": "IIP-66 Stage A (QConGuardHeight): SLH-DSA-SHA2-192s candidate guards and XMSS subtree certificate registration; classical consensus unchanged",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-66.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        },
+        {
+          "label": "IoTeX roadmap post: Asset Shelter (IIP-65), PQAI Consensus (IIP-66) and PQAI Accounts (IIP-64) on mainnet by March 2027",
+          "url": "https://iotex.io/blog/making-iotex-quantum-safe-layer-1-roadmap/",
+          "status": "Official plan"
+        }
+      ],
+      "confirmed_solution": "None",
+      "partial_mitigations": [],
+      "notes": "Stage C also retires Candidate.BLSPubKey registration.",
+      "sources": [
+        "https://github.com/iotexproject/iips/blob/master/iip-66.md",
+        "https://github.com/iotexproject/iotex-core/blob/master/endorsement/endorsement.go",
+        "https://iotex.io/blog/making-iotex-quantum-safe-layer-1-roadmap/"
+      ],
+      "last_checked": "2026-12-17",
+      "chain": "iotex",
+      "id": "iotex-consensus-122"
+    },
+    {
+      "stage": "finality",
+      "component": "Roll-DPoS finality: a block is final once a quorum of active producers endorse it (ECDSA secp256k1)",
+      "algorithms": [
+        "ecdsa-secp256k1"
+      ],
+      "vulnerability": "shor",
+      "status": "Proposed",
+      "proposals": [
+        {
+          "label": "IIP-66 Stage B (QConDualHeight): headers, proposals and votes require both ECDSA and XMSS signatures; Stage C (QConPureHeight): post-quantum only. XMSS-SHA2_16_192 signing keys are certified by SLH-DSA-SHA2-192s delegate roots",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-66.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        },
+        {
+          "label": "IIP-66 Stage B: epoch checkpoints (SubmitEpochCheckpoint) committing to an incremental SMT-256 state commitment, and an EmergencyElectionFreeze action",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-66.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        }
+      ],
+      "confirmed_solution": "None",
+      "partial_mitigations": [],
+      "notes": "",
+      "sources": [
+        "https://github.com/iotexproject/iips/blob/master/iip-66.md",
+        "https://github.com/iotexproject/iotex-core/blob/master/endorsement/endorsement.go"
+      ],
+      "last_checked": "2026-12-17",
+      "chain": "iotex",
+      "id": "iotex-finality-123"
+    },
+    {
+      "stage": "state",
+      "component": "Block hashes and state commitments (Keccak-256)",
+      "algorithms": [
+        "keccak256"
+      ],
+      "vulnerability": "grover",
+      "status": "Not required",
+      "proposals": [],
+      "confirmed_solution": "None",
+      "partial_mitigations": [],
+      "notes": "IIP-66 adds incremental SMT-256 state commitments in epoch checkpoints at Stage B.",
+      "sources": [
+        "https://github.com/iotexproject/iotex-core/blob/master/blockchain/block/header.go",
+        "https://github.com/iotexproject/go-pkgs/blob/master/hash/hash.go",
+        "https://github.com/iotexproject/iips/blob/master/iip-66.md"
+      ],
+      "last_checked": "2026-12-17",
+      "chain": "iotex",
+      "id": "iotex-state-124"
+    },
+    {
+      "stage": "bridges",
+      "component": "EVM precompiles: ecrecover (0x01), BN254 (0x06 to 0x08), KZG point evaluation (0x0a), BLS12-381 (0x0b to 0x11)",
+      "algorithms": [
+        "ecdsa-secp256k1",
+        "bn254",
+        "kzg",
+        "bls12-381"
+      ],
+      "vulnerability": "shor",
+      "status": "Proposed",
+      "proposals": [
+        {
+          "label": "IIP-64 section 6.2: KZG precompile and blob transactions deactivated at or before PQAccountHeight; BN254 and BLS12-381 precompiles retired at PQLegacyRestrictHeight after a usage census and notice period; ecrecover deprecated on a later schedule",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-64.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        },
+        {
+          "label": "IIP-64: precompile 0x64000B verifies ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) signatures for contracts",
+          "url": "https://github.com/iotexproject/iips/blob/master/iip-64.md",
+          "status": "Draft IIP (merged; no activation height assigned)"
+        }
+      ],
+      "confirmed_solution": "None",
+      "partial_mitigations": [],
+      "notes": "This row covers on-chain verification precompiles only. No public post-quantum specification for the ioTube bridge was found; IIP-64 requires bridge admin accounts to enrol a 2-of-2 ML-DSA and SLH-DSA key bundle.",
+      "sources": [
+        "https://github.com/iotexproject/iips/blob/master/iip-64.md"
+      ],
+      "last_checked": "2026-12-17",
+      "chain": "iotex",
+      "id": "iotex-bridges-125"
     }
   ]
 }
